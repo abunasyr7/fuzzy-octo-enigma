@@ -78,3 +78,33 @@ func TestCafeCount(t *testing.T) {
 		assert.Equal(t, v.want, got)
 	}
 }
+
+func TestCafeSearch(t *testing.T) {
+	handler := http.HandlerFunc(mainHandle)
+
+	requests := [] struct {
+		search string
+		wantCount int
+	}{
+		{search: "фасоль", wantCount: 0},
+		{search: "кофе", wantCount: 2},
+		{search: "вилка", wantCount: 1},
+	}
+
+	for _, v := range requests {
+		response := httptest.NewRecorder()
+		req := httptest.NewRequest("GET", "/cafe?city=moscow&search=" + v.search, nil)
+
+		handler.ServeHTTP(response, req)
+
+		assert.Equal(t, http.StatusOK, response.Code)
+
+		body := strings.TrimSpace(response.Body.String())
+
+		got := 0
+		if body != "" {
+			got = len(strings.Split(body, ","))
+		}
+		assert.Equal(t, v.wantCount, got)
+	}
+}
